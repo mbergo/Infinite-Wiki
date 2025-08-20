@@ -13,7 +13,7 @@ NC='\033[0m' # No Color
 # Configuration
 APP_NAME="Infinite Wiki"
 AZURE_APP_URL="https://infinite-wiki-app.kindwave-c97c295d.eastus.azurecontainerapps.io"
-LOCAL_PORT=5173
+LOCAL_PORT=10000
 
 # Function to display help
 show_help() {
@@ -24,7 +24,7 @@ show_help() {
     echo -e "${YELLOW}Usage:${NC} ./manage.sh [command]"
     echo ""
     echo -e "${YELLOW}Commands:${NC}"
-    echo -e "  ${GREEN}start${NC}        - Start the application locally (development mode)"
+    echo -e "  ${GREEN}start${NC}        - Start the application on port $LOCAL_PORT (requires build)"
     echo -e "  ${GREEN}stop${NC}         - Stop the local development server"
     echo -e "  ${GREEN}build${NC}        - Build the application for production"
     echo -e "  ${GREEN}rebuild${NC}      - Clean and rebuild the application"
@@ -51,7 +51,7 @@ check_port() {
 
 # Function to start local development
 start_app() {
-    echo -e "${YELLOW}Starting $APP_NAME in development mode...${NC}"
+    echo -e "${YELLOW}Starting $APP_NAME on port $LOCAL_PORT...${NC}"
     
     if check_port; then
         echo -e "${RED}Port $LOCAL_PORT is already in use!${NC}"
@@ -59,13 +59,13 @@ start_app() {
         exit 1
     fi
     
-    if [ ! -d "node_modules" ]; then
-        echo -e "${YELLOW}Dependencies not found. Installing...${NC}"
-        npm install
+    if [ ! -d "dist" ]; then
+        echo -e "${YELLOW}No build found. Building first...${NC}"
+        build_app
     fi
     
-    echo -e "${GREEN}Starting development server on http://localhost:$LOCAL_PORT${NC}"
-    npm run dev
+    echo -e "${GREEN}Starting server on http://localhost:$LOCAL_PORT${NC}"
+    npx serve dist -l $LOCAL_PORT
 }
 
 # Function to stop local development
